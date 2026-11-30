@@ -24,6 +24,7 @@ import PaperCrumple from './components/PaperCrumple';
 import BellToggle from './components/BellToggle';
 import TechStackMarquee from './components/TechStackMarquee';
 import GameCorner from './components/GameCorner';
+import LiquidReveal from './components/LiquidReveal';
 import './index.css';
 
 /* ============================================================
@@ -430,91 +431,6 @@ function MenuOverlay({ open, onClose }) {
 }
 
 /* ============================================================
-   SPOTLIGHT REVEAL (Super Smooth Hover Effect)
-   Replaces the old canvas morph for a sleek modern mask
-   ============================================================ */
-function SpotlightReveal() {
-  const [isHovered, setIsHovered] = useState(false);
-  
-  // Spring physics for smooth trailing cursor
-  const springConfig = { damping: 25, stiffness: 150 };
-  const mouseX = useSpring(50, springConfig);
-  const mouseY = useSpring(50, springConfig);
-  
-  // Spring for the mask hole radius (0% when not hovered, 35% when hovered)
-  const radius = useSpring(0, { damping: 20, stiffness: 120 });
-
-  const handleMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    mouseX.set(x);
-    mouseY.set(y);
-  };
-
-  const handleMouseEnter = () => {
-    setIsHovered(true);
-    radius.set(35); // Expand hole to 35%
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    radius.set(0);  // Shrink hole to 0%
-    mouseX.set(50);
-    mouseY.set(50);
-  };
-
-  // Calculate inner radius directly to avoid CSS calc() parsing bugs in browsers
-  const innerRadius = useTransform(radius, v => Math.max(0, v - 15));
-
-  // Foreground mask: creates a transparent hole where the cursor is.
-  const maskStyleForeground = {
-    maskImage: useMotionTemplate`radial-gradient(circle at ${mouseX}% ${mouseY}%, transparent 0%, transparent ${innerRadius}%, black ${radius}%)`,
-    WebkitMaskImage: useMotionTemplate`radial-gradient(circle at ${mouseX}% ${mouseY}%, transparent 0%, transparent ${innerRadius}%, black ${radius}%)`
-  };
-
-  // Background mask: only visible inside the hole.
-  const maskStyleBackground = {
-    maskImage: useMotionTemplate`radial-gradient(circle at ${mouseX}% ${mouseY}%, black 0%, black ${innerRadius}%, transparent ${radius}%)`,
-    WebkitMaskImage: useMotionTemplate`radial-gradient(circle at ${mouseX}% ${mouseY}%, black 0%, black ${innerRadius}%, transparent ${radius}%)`
-  };
-
-  return (
-    <div 
-      className="spotlight-reveal-container"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      onMouseMove={handleMouseMove}
-    >
-      {/* Background Image: transisi02.webp (Astronaut) - ONLY visible inside the circle */}
-      <motion.img 
-        src="/assets/transisi02.webp" 
-        alt="Hover Portrait" 
-        className="spotlight-hover-img" 
-        style={{ 
-          position: 'absolute', 
-          inset: 0, 
-          zIndex: 1,
-          ...maskStyleBackground
-        }} 
-      />
-
-      {/* Foreground Image: transisi01.webp (Suit) - has a hole revealing the astronaut */}
-      <motion.img 
-        src="/assets/transisi01.webp" 
-        alt="Base Portrait" 
-        className="spotlight-base" 
-        style={{
-          position: 'relative',
-          zIndex: 2,
-          ...maskStyleForeground
-        }}
-      />
-    </div>
-  );
-}
-
-/* ============================================================
    HERO — SCROLL-DRIVEN STAGE
    Initial: Big portrait, giant text behind.
    Scroll: Portrait shrinks, bottom info fades in.
@@ -651,7 +567,10 @@ function Hero({ loaded }) {
           />
 
           <div className="hero-portrait-frame">
-            <SpotlightReveal />
+            <LiquidReveal
+              baseSrc="/assets/transisi01.webp"
+              revealSrc="/assets/transisi02.webp"
+            />
           </div>
 
           {/* Dark vignette overlay — increases as the whole layer shrinks */}
@@ -682,6 +601,15 @@ function Hero({ loaded }) {
 function BiodataSection({ showRecruiterModal, setShowRecruiterModal }) {
   const [showCvModal, setShowCvModal] = useState(false);
   const [copiedField, setCopiedField] = useState(null);
+
+  useEffect(() => {
+    if (!showRecruiterModal) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowRecruiterModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRecruiterModal, setShowRecruiterModal]);
 
   const handleCopy = (text, field) => {
     navigator.clipboard.writeText(text);
@@ -852,159 +780,200 @@ function BiodataSection({ showRecruiterModal, setShowRecruiterModal }) {
       {typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
           {showRecruiterModal && (
-            <motion.div 
-              className="recruiter-modal-overlay"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowRecruiterModal(false)}
+            <motion.div
+              className="recruiter-curtain"
+              initial={{ y: 'calc(-100% - 240px)' }}
+              animate={{
+                y: '0%',
+                transition: { duration: 0.85, ease: [0.76, 0, 0.24, 1] }
+              }}
+              exit={{
+                y: 'calc(-100% - 240px)',
+                transition: { duration: 0.72, ease: [0.76, 0, 0.24, 1] }
+              }}
             >
-              <motion.div 
-                className="recruiter-modal"
-                initial={{ scale: 0.95, opacity: 0, y: 20 }}
-                animate={{ scale: 1, opacity: 1, y: 0 }}
-                exit={{ scale: 0.95, opacity: 0, y: 20 }}
-                onClick={(e) => e.stopPropagation()}
+              {/* GPU-accelerated curved bottom scoop ("serok") outside overflow */}
+              <motion.svg
+                className="recruiter-curtain-curve"
+                viewBox="0 0 1440 220"
+                preserveAspectRatio="none"
+                style={{ transformOrigin: 'top center' }}
+                initial={{ scaleY: 1 }}
+                animate={{
+                  scaleY: 0,
+                  transition: { duration: 0.9, ease: [0.76, 0, 0.24, 1] }
+                }}
+                exit={{
+                  scaleY: 1,
+                  transition: { duration: 0.65, ease: [0.76, 0, 0.24, 1] }
+                }}
               >
-                <div className="recruiter-header">
-                  <div className="rm-subtitle">RECRUITER SUMMARY</div>
-                  <div className="rm-title-row">
-                    <h2>60-second overview</h2>
-                    <button onClick={() => setShowRecruiterModal(false)} className="rm-close-btn">
-                      <X size={20} />
-                    </button>
+                <path fill="#0d091c" d="M0,0 L1440,0 Q720,220 0,0 Z" />
+              </motion.svg>
+
+              <div className="recruiter-curtain-scroll" data-lenis-prevent>
+                <motion.div
+                  className="recruiter-curtain-inner"
+                  initial={{ opacity: 0, y: 32 }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    transition: { delay: 0.32, duration: 0.5, ease: [0.16, 1, 0.3, 1] }
+                  }}
+                  exit={{ opacity: 0, y: -20, transition: { duration: 0.22 } }}
+                >
+                <div className="recruiter-curtain-topbar">
+                  <div>
+                    <div className="rm-subtitle">RECRUITER SUMMARY</div>
+                    <h2 className="recruiter-curtain-heading">
+                      60-SECOND <em>OVERVIEW</em>
+                    </h2>
                   </div>
+                  <button
+                    onClick={() => setShowRecruiterModal(false)}
+                    className="recruiter-curtain-close"
+                    aria-label="Close Overview"
+                  >
+                    <span>CLOSE</span>
+                    <X size={18} />
+                  </button>
                 </div>
 
-                <div className="recruiter-body">
-                  <div className="rm-profile">
-                    <h3>Pradipta Endra Maulana</h3>
-                    <p className="rm-role">Systems & Web Architect | High-Impact Builder</p>
-                    <div className="rm-status-badge">
-                      <div className="rm-status-dot"></div>
-                      Open for Industrial Internship / Full-time roles
+                <div className="recruiter-curtain-grid">
+                  {/* Left Column */}
+                  <div className="recruiter-curtain-col">
+                    <div className="rm-profile">
+                      <h3>Pradipta Endra Maulana</h3>
+                      <p className="rm-role">Systems & Web Architect | High-Impact Builder</p>
+                      <div className="rm-status-badge">
+                        <div className="rm-status-dot"></div>
+                        Open for Industrial Internship / Full-time roles
+                      </div>
+                    </div>
+
+                    <div className="rm-stats-grid">
+                      <div className="rm-stat-card">
+                        <div className="rm-s-val">15+</div>
+                        <div className="rm-s-label">Projects</div>
+                      </div>
+                      <div className="rm-stat-card">
+                        <div className="rm-s-val">2+</div>
+                        <div className="rm-s-label">Years Exp.</div>
+                      </div>
+                      <div className="rm-stat-card">
+                        <div className="rm-s-val">WEB</div>
+                        <div className="rm-s-label">Fullstack</div>
+                      </div>
+                      <div className="rm-stat-card">
+                        <div className="rm-s-val">UI/UX</div>
+                        <div className="rm-s-label">Design</div>
+                      </div>
+                    </div>
+
+                    <div className="rm-cards-row">
+                      <div className="rm-edu-card">
+                        <Briefcase size={16} className="rm-ec-icon" />
+                        <div className="rm-ec-content">
+                          <h5>Education</h5>
+                          <p className="rm-ec-title">SMK Negeri 1 Ciamis</p>
+                          <p className="rm-ec-sub">Software Engineering (PPLG)</p>
+                          <p className="rm-ec-date">2024 - 2027</p>
+                        </div>
+                      </div>
+                      <div className="rm-edu-card">
+                        <User size={16} className="rm-ec-icon" />
+                        <div className="rm-ec-content">
+                          <h5>Current Role</h5>
+                          <p className="rm-ec-title">Freelance Developer</p>
+                          <p className="rm-ec-sub">Fullstack & Design</p>
+                          <p className="rm-ec-date">2023 - Present</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rm-actions">
+                      <a href="/assets/Pradipta_Endra_Maulana_CV.pdf" download="Pradipta_Endra_Maulana_CV.pdf" className="rm-btn-primary">
+                        <Download size={18} /> Download CV (PDF)
+                      </a>
+                      <button onClick={() => { setShowRecruiterModal(false); setShowCvModal(true); }} className="rm-btn-icon" title="Preview CV">
+                        <Eye size={18} />
+                      </button>
+                      <a href="https://wa.me/6285219583336" target="_blank" rel="noopener noreferrer" className="rm-btn-secondary">
+                        <Phone size={18} /> WhatsApp Chat
+                      </a>
                     </div>
                   </div>
 
-                  <div className="rm-contact-grid">
-                    <div className="rm-contact-card" onClick={() => handleCopy('pradipta02032009@gmail.com', 'email')}>
-                      <Mail size={18} className="rm-c-icon" />
-                      <div className="rm-c-info">
-                        <span className="rm-c-label">Email</span>
-                        <span className="rm-c-value">pradipta02032009@gmail.com</span>
+                  {/* Right Column */}
+                  <div className="recruiter-curtain-col">
+                    <div className="rm-contact-grid">
+                      <div className="rm-contact-card" onClick={() => handleCopy('pradipta02032009@gmail.com', 'email')}>
+                        <Mail size={18} className="rm-c-icon" />
+                        <div className="rm-c-info">
+                          <span className="rm-c-label">Email</span>
+                          <span className="rm-c-value">pradipta02032009@gmail.com</span>
+                        </div>
+                        {copiedField === 'email' ? <CheckCircle2 size={16} className="rm-copy-icon success" /> : <Copy size={16} className="rm-copy-icon" />}
                       </div>
-                      {copiedField === 'email' ? <CheckCircle2 size={16} className="rm-copy-icon success" /> : <Copy size={16} className="rm-copy-icon" />}
+
+                      <div className="rm-contact-card" onClick={() => handleCopy('+62 852 1958 3336', 'phone')}>
+                        <Phone size={18} className="rm-c-icon" />
+                        <div className="rm-c-info">
+                          <span className="rm-c-label">WhatsApp</span>
+                          <span className="rm-c-value">+62 852 1958 3336</span>
+                        </div>
+                        {copiedField === 'phone' ? <CheckCircle2 size={16} className="rm-copy-icon success" /> : <Copy size={16} className="rm-copy-icon" />}
+                      </div>
+
+                      <div className="rm-contact-card">
+                        <MapPin size={18} className="rm-c-icon" />
+                        <div className="rm-c-info">
+                          <span className="rm-c-label">Location</span>
+                          <span className="rm-c-value">Ciamis, West Java, Indonesia</span>
+                        </div>
+                      </div>
+
+                      <a href="https://instagram.com/massdiipp" target="_blank" rel="noopener noreferrer" className="rm-contact-card link">
+                        <User size={18} className="rm-c-icon" />
+                        <div className="rm-c-info">
+                          <span className="rm-c-label">Instagram</span>
+                          <span className="rm-c-value">@massdiipp</span>
+                        </div>
+                        <ExternalLink size={16} className="rm-copy-icon" />
+                      </a>
                     </div>
 
-                    <div className="rm-contact-card" onClick={() => handleCopy('+62 852 1958 3336', 'phone')}>
-                      <Phone size={18} className="rm-c-icon" />
-                      <div className="rm-c-info">
-                        <span className="rm-c-label">WhatsApp</span>
-                        <span className="rm-c-value">+62 852 1958 3336</span>
+                    <div className="rm-tech-stack">
+                      <h4>Technical stack</h4>
+                      <div className="rm-tech-row">
+                        <span className="rm-t-cat">Languages</span>
+                        <div className="rm-t-tags">
+                          <span>PHP</span><span>JavaScript</span><span>TypeScript</span><span>Python</span><span>Java</span><span>C/C++</span><span>Kotlin</span><span>Dart</span><span>SQL</span>
+                        </div>
                       </div>
-                      {copiedField === 'phone' ? <CheckCircle2 size={16} className="rm-copy-icon success" /> : <Copy size={16} className="rm-copy-icon" />}
-                    </div>
-
-                    <div className="rm-contact-card">
-                      <MapPin size={18} className="rm-c-icon" />
-                      <div className="rm-c-info">
-                        <span className="rm-c-label">Location</span>
-                        <span className="rm-c-value">Ciamis, West Java, Indonesia</span>
+                      <div className="rm-tech-row">
+                        <span className="rm-t-cat">Frontend & UI</span>
+                        <div className="rm-t-tags">
+                          <span>HTML5/CSS3</span><span>React.js</span><span>Next.js</span><span>Tailwind CSS</span><span>Bootstrap</span><span>PWA</span>
+                        </div>
                       </div>
-                    </div>
-
-                    <a href="https://instagram.com/massdiipp" target="_blank" rel="noopener noreferrer" className="rm-contact-card link">
-                      <User size={18} className="rm-c-icon" />
-                      <div className="rm-c-info">
-                        <span className="rm-c-label">Instagram</span>
-                        <span className="rm-c-value">@massdiipp</span>
+                      <div className="rm-tech-row">
+                        <span className="rm-t-cat">Backend & Arch</span>
+                        <div className="rm-t-tags">
+                          <span>Laravel</span><span>Node.js</span><span>REST API</span><span>MVC</span><span>CRUD</span><span>Auth & Middleware</span>
+                        </div>
                       </div>
-                      <ExternalLink size={16} className="rm-copy-icon" />
-                    </a>
-                  </div>
-
-                  <div className="rm-stats-grid">
-                    <div className="rm-stat-card">
-                      <div className="rm-s-val">15+</div>
-                      <div className="rm-s-label">Projects</div>
-                    </div>
-                    <div className="rm-stat-card">
-                      <div className="rm-s-val">2+</div>
-                      <div className="rm-s-label">Years Exp.</div>
-                    </div>
-                    <div className="rm-stat-card">
-                      <div className="rm-s-val">WEB</div>
-                      <div className="rm-s-label">Fullstack</div>
-                    </div>
-                    <div className="rm-stat-card">
-                      <div className="rm-s-val">UI/UX</div>
-                      <div className="rm-s-label">Design</div>
-                    </div>
-                  </div>
-
-                  <div className="rm-tech-stack">
-                    <h4>Technical stack</h4>
-                    <div className="rm-tech-row">
-                      <span className="rm-t-cat">Languages</span>
-                      <div className="rm-t-tags">
-                        <span>PHP</span><span>JavaScript</span><span>TypeScript</span><span>Python</span><span>Java</span><span>C/C++</span><span>Kotlin</span><span>Dart</span><span>SQL</span>
-                      </div>
-                    </div>
-                    <div className="rm-tech-row">
-                      <span className="rm-t-cat">Frontend & UI</span>
-                      <div className="rm-t-tags">
-                        <span>HTML5/CSS3</span><span>React.js</span><span>Next.js</span><span>Tailwind CSS</span><span>Bootstrap</span><span>PWA</span>
-                      </div>
-                    </div>
-                    <div className="rm-tech-row">
-                      <span className="rm-t-cat">Backend & Arch</span>
-                      <div className="rm-t-tags">
-                        <span>Laravel</span><span>Node.js</span><span>REST API</span><span>MVC</span><span>CRUD</span><span>Auth & Middleware</span>
-                      </div>
-                    </div>
-                    <div className="rm-tech-row">
-                      <span className="rm-t-cat">Tools & VCS</span>
-                      <div className="rm-t-tags">
-                        <span>Git/GitHub/GitLab</span><span>GitHub Actions</span><span>Composer</span><span>Figma</span>
+                      <div className="rm-tech-row">
+                        <span className="rm-t-cat">Tools & VCS</span>
+                        <div className="rm-t-tags">
+                          <span>Git/GitHub/GitLab</span><span>GitHub Actions</span><span>Composer</span><span>Figma</span>
+                        </div>
                       </div>
                     </div>
                   </div>
-
-                  <div className="rm-cards-row">
-                    <div className="rm-edu-card">
-                      <Briefcase size={16} className="rm-ec-icon" />
-                      <div className="rm-ec-content">
-                        <h5>Education</h5>
-                        <p className="rm-ec-title">SMK Negeri 1 Ciamis</p>
-                        <p className="rm-ec-sub">Software Engineering (PPLG)</p>
-                        <p className="rm-ec-date">2024 - 2027</p>
-                      </div>
-                    </div>
-                    <div className="rm-edu-card">
-                      <User size={16} className="rm-ec-icon" />
-                      <div className="rm-ec-content">
-                        <h5>Current Role</h5>
-                        <p className="rm-ec-title">Freelance Developer</p>
-                        <p className="rm-ec-sub">Fullstack & Design</p>
-                        <p className="rm-ec-date">2023 - Present</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="rm-actions">
-                    <a href="/assets/Pradipta_Endra_Maulana_CV.pdf" download="Pradipta_Endra_Maulana_CV.pdf" className="rm-btn-primary">
-                      <Download size={18} /> Download CV (PDF)
-                    </a>
-                    <button onClick={() => { setShowRecruiterModal(false); setShowCvModal(true); }} className="rm-btn-icon">
-                      <Eye size={18} />
-                    </button>
-                    <a href="https://wa.me/6285219583336" target="_blank" rel="noopener noreferrer" className="rm-btn-secondary">
-                      <Phone size={18} /> WhatsApp Chat
-                    </a>
-                  </div>
-
                 </div>
               </motion.div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>,
