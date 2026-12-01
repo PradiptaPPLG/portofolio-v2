@@ -2280,15 +2280,15 @@ function Contact() {
           <ThankyouSignature progress={scrollYProgress} strokeWidth={3.5} />
         </div>
         <div className="section-tag" style={{ justifyContent: 'center' }}>
-          Mulai Project
+          Get In Touch
         </div>
         <h2 className="contact-title">
           LET'S WORK<br />
           <em>TOGETHER</em>
         </h2>
         <p className="contact-sub">
-          Punya ide project hebat atau ingin memperkuat tim engineering Anda? 
-          Saya siap berdiskusi dan merealisasikannya.
+          Have a great project in mind or looking to strengthen your engineering team?
+          I'm ready to collaborate and bring it to life.
         </p>
         <div className="contact-email-wrap">
           <a href="mailto:pradipta02032009@gmail.com" className="contact-email-btn">
