@@ -12,6 +12,7 @@ import Topography from './components/Topography';
 import ScrollVelocity from './components/ScrollVelocity';
 import Signature from './components/Signature';
 import CatchMeOnSignature from './components/CatchMeOnSignature';
+import ThankyouSignature from './components/ThankyouSignature';
 import RotatingText from './components/RotatingText';
 import { SiReact, SiNextdotjs, SiNodedotjs, SiExpress, SiPostgresql, SiPrisma, SiDocker, SiKubernetes } from 'react-icons/si';
 import { FaAws } from 'react-icons/fa';
@@ -236,7 +237,7 @@ function Loader({ onDone }) {
 /* ============================================================
    FULLSCREEN MENU OVERLAY
    ============================================================ */
-const MENU_ITEMS = ['Home', 'About', 'Projects', 'History', 'Games', 'Stack', 'Experience', 'Contact'];
+const MENU_ITEMS = ['Home', 'About', 'Projects', 'History', 'Games', 'Achievements', 'Contact'];
 const STACK_TAGS = ['React 19', 'Next.js 14', 'TypeScript', 'Node.js', 'PostgreSQL', 'Docker', 'AWS', 'GraphQL'];
 
 /* ============================================================
@@ -277,8 +278,7 @@ function CommandPalette({ open, onClose }) {
     { section: 'NAVIGATE', label: 'Go to Active Projects', icon: <Folder size={16} />, action: () => { document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' }); onClose(); } },
     { section: 'NAVIGATE', label: 'Go to Project History', icon: <Briefcase size={16} />, action: () => { document.getElementById('history')?.scrollIntoView({ behavior: 'smooth' }); onClose(); } },
     { section: 'NAVIGATE', label: 'Go to Game Corner', icon: <Gamepad2 size={16} />, action: () => { document.getElementById('games')?.scrollIntoView({ behavior: 'smooth' }); onClose(); } },
-    { section: 'NAVIGATE', label: 'Go to Tech Stack', icon: <Cpu size={16} />, action: () => { document.getElementById('stack')?.scrollIntoView({ behavior: 'smooth' }); onClose(); } },
-    { section: 'NAVIGATE', label: 'Go to Experience', icon: <Briefcase size={16} />, action: () => { document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' }); onClose(); } },
+    { section: 'NAVIGATE', label: 'Go to Achievements', icon: <Award size={16} />, action: () => { document.getElementById('achievements')?.scrollIntoView({ behavior: 'smooth' }); onClose(); } },
     { section: 'CONTACT', label: 'Copy Email — pradipta02032009@gmail.com', icon: <Mail size={16} />, action: () => { navigator.clipboard.writeText('pradipta02032009@gmail.com'); alert('Email copied!'); onClose(); } },
     { section: 'CONTACT', label: 'Copy Phone — +62 838 4055 9238', icon: <Phone size={16} />, action: () => { navigator.clipboard.writeText('+62 838 4055 9238'); alert('Phone copied!'); onClose(); } },
     { section: 'SOCIAL', label: 'GitHub', icon: <GitBranch size={16} />, action: () => { window.open('https://github.com', '_blank'); onClose(); } },
@@ -1307,12 +1307,12 @@ function IdeSection() {
   const [showTerminal, setShowTerminal] = useState(false);
   const [termPhase, setTermPhase] = useState(0);
 
-  // When terminal shows up, wait for slide animation before typing
+  // When terminal shows up, wait briefly for slide animation before typing
   useEffect(() => {
     if (termPhase === 1) {
       const t = setTimeout(() => {
         setTermPhase(2);
-      }, 700); // Wait 0.7s for terminal to slide up
+      }, 260);
       return () => clearTimeout(t);
     }
   }, [termPhase]);
@@ -1322,24 +1322,18 @@ function IdeSection() {
   };
 
   const handleCodeComplete2 = () => {
-    setTermPhase((prev) => {
+    setTermPhase(() => {
       setShowTerminal(true);
       return 1; // Terminal slides up
     });
   };
 
   const handleTermCommandComplete = () => {
-    setTermPhase(3); // Finished typing, wait for enter
+    setTermPhase(3); // Finished typing, brief pause before output
     setTimeout(() => {
       setTermPhase(4); // Show outputs
-    }, 600); // 600ms delay for "Enter" key feeling
+    }, 180);
   };
-
-  const containerRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end end']
-  });
 
   const texts = [
     "Coding",
@@ -1352,19 +1346,9 @@ function IdeSection() {
     "ALL!"
   ];
 
-  const rotatingRef = useRef();
-
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    // 8 items, clamp index to texts array bounds
-    const index = Math.min(texts.length - 1, Math.floor(latest * texts.length));
-    if (rotatingRef.current) {
-      rotatingRef.current.jumpTo(index);
-    }
-  });
-
   return (
-    <section ref={containerRef} className="section ide-section" id="ide" style={{ height: '400vh' }}>
-      <div className="container" style={{ position: 'sticky', top: '25vh', display: 'flex', flexWrap: 'nowrap', gap: '2rem', maxWidth: '1600px', width: '95vw', margin: '0 auto', alignItems: 'stretch' }}>
+    <section className="section ide-section" id="ide">
+      <div className="container" style={{ display: 'flex', flexWrap: 'nowrap', gap: '2rem', maxWidth: '1600px', width: '95vw', margin: '0 auto', alignItems: 'stretch' }}>
         
         {/* LEFT: IDE Window */}
         <div className="ide-window" style={{ flex: '1 1 45%', minWidth: '400px', height: 'auto', margin: 0 }}>
@@ -1392,7 +1376,7 @@ function IdeSection() {
                 <div className="code-line">
                   <TextType 
                     text="print('Hello World!')" 
-                    typingSpeed={40}
+                    typingSpeed={16}
                     startOnVisible={true}
                     onSentenceComplete={handleCodeComplete1}
                     className="code-typing"
@@ -1405,7 +1389,7 @@ function IdeSection() {
                   <div className="code-line">
                     <TextType 
                       text="print('I love coding')" 
-                      typingSpeed={40}
+                      typingSpeed={16}
                       startOnVisible={true}
                       onSentenceComplete={handleCodeComplete2}
                       className="code-typing"
@@ -1425,7 +1409,7 @@ function IdeSection() {
                   className="ide-terminal"
                   initial={{ y: '100%' }}
                   animate={{ y: 0 }}
-                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 >
                   <div className="term-header">TERMINAL</div>
                   <div className="term-content">
@@ -1435,7 +1419,7 @@ function IdeSection() {
                       {termPhase >= 2 && (
                         <TextType 
                           text="python main.py" 
-                          typingSpeed={35}
+                          typingSpeed={14}
                           startOnVisible={false}
                           onSentenceComplete={handleTermCommandComplete}
                           className="term-command"
@@ -1470,22 +1454,23 @@ function IdeSection() {
             <img src="/assets/adobecanvas.webp" alt="Adobe Canvas" style={{ width: '100%', height: 'auto', borderRadius: '12px', display: 'block' }} />
               <div style={{
                 position: 'absolute',
-                top: '35%',
-                left: '34%',
-                transform: 'translateY(-50%)',
-                fontSize: 'clamp(0.5rem, 0.76vw,  1.1rem)',
+                top: '29%',
+                left: '52%',
+                transform: 'translate(-50%, -50%)',
+                fontSize: 'clamp(0.55rem, 0.85vw, 1.15rem)',
                 fontFamily: 'var(--font-display)',
                 fontWeight: '900',
                 letterSpacing: '0.05em',
                 textTransform: 'uppercase',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'flex-start',
+                justifyContent: 'center',
                 whiteSpace: 'nowrap'
               }}>
                 <RotatingText
-                  ref={rotatingRef}
                   texts={texts}
+                  auto={true}
+                  rotationInterval={1800}
                   style={{
                     backgroundColor: '#ccff00',
                     color: '#000',
@@ -1504,9 +1489,7 @@ function IdeSection() {
                   exit={{ y: "-120%", opacity: 0 }}
                   staggerDuration={0.025}
                   transition={{ type: "spring", damping: 30, stiffness: 400 }}
-                  rotationInterval={2000}
-                  auto={false}
-                  loop={false}
+                  loop={true}
                 />
               </div>
           </div>
@@ -1628,6 +1611,7 @@ function Achievements() {
       <ScrollExpand
         src="/assets/pencapaian.webp"
         mobileSrc="/assets/pencapaian-mobile-version.webp"
+        darkenOnScroll={true}
         alt="Pradipta's Achievements"
         title="Achievements & Rewards"
         scrollHint="Scroll to Expand"
@@ -1657,65 +1641,189 @@ function Achievements() {
 }
 
 function UiCraftSection() {
+  const [cardsVisible, setCardsVisible] = useState(false);
+
+  const headMotion = {
+    initial: { opacity: 0, y: 24 },
+    animate: cardsVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: -18 },
+    transition: {
+      duration: cardsVisible ? 0.45 : 0.28,
+      delay: cardsVisible ? 0.05 : 0,
+      ease: [0.16, 1, 0.3, 1],
+    },
+  };
+
+  const cardMotion = (index) => ({
+    initial: { opacity: 0, y: 54 },
+    animate: cardsVisible
+      ? { opacity: 1, y: 0 }
+      : { opacity: 0, y: 36 },
+    transition: {
+      duration: cardsVisible ? 0.55 : 0.28,
+      delay: cardsVisible ? 0.18 + index * 0.22 : (2 - index) * 0.07,
+      ease: [0.16, 1, 0.3, 1],
+    },
+  });
+
   return (
-    <section className="section" id="uicraft">
-      <div className="section-content">
-        <div className="section-tag" data-reveal>Lab</div>
-        <h2 className="section-title" data-reveal>
-          UI CRAFT <span style={{ color: 'var(--accent-bright)' }}>& EXPERIMENTS</span>
-        </h2>
-        <p className="section-subtitle" data-reveal style={{ marginBottom: '3rem' }}>
-          An interactive showcase of experimental UI components and high-performance animations. Hover to trigger.
-        </p>
+    <section className="section uicraft-spotlight-section" id="uicraft" style={{ padding: 0, background: '#050408' }}>
+      <ScrollExpand
+        src="/assets/spotlight-beam.webp"
+        bgImage="/assets/starry-night-dark.webp"
+        alt="Lab UI Spotlight"
+        splitTitle={['LAB UI', 'EXPERIMENT']}
+        scrollHint="Scroll to Expand"
+        useWindowScroll
+        mediaZoom={1.25}
+        startWidth={42}
+        startHeight={58}
+        startRadius={24}
+        endRadius={0}
+        scrollDistance={1.2}
+        holdDistance={0.25}
+        smoothing={0.1}
+        overlayScrim={0.68}
+        expandEnd={0.75}
+        expandThreshold={0.82}
+        scrollableOverlay
+        onExpandedChange={setCardsVisible}
+        enabled
+      >
+        <div className="uicraft-hero-viewport" style={{ pointerEvents: cardsVisible ? 'auto' : 'none' }}>
+          <div className="uicraft-overlay-inner">
+          <motion.div className="uicraft-overlay-head" {...headMotion}>
+            <div className="section-tag" style={{ justifyContent: 'center', marginBottom: '0.5rem' }}>
+              Lab UI
+            </div>
+            <h2 className="section-title" style={{ marginBottom: '0.5rem', color: '#ffffff' }}>
+              UI CRAFT <span style={{ color: 'var(--accent-bright)' }}>& EXPERIMENTS</span>
+            </h2>
+            <p className="section-subtitle" style={{ margin: '0 auto', color: 'rgba(244, 240, 255, 0.72)', maxWidth: '580px' }}>
+              An interactive showcase of experimental UI components and high-performance animations. Hover or interact to trigger.
+            </p>
+          </motion.div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem' }}>
-          
-          <PlaygroundCard title="Interactive Tech Text" category="Text Animations">
-              <TechText
-                text="PRODIGY"
-                fontWeight={700}
-                fontSize={90}
-                reveal="letter"
-                dashLength={4}
-                dashGap={2}
-                specks={15}
-                color="#f4f0ff"
-                accentColor="#ccff00"
-                softness={0.7}
-                strokeWidth={1.5}
-                speed={1}
-                lineStyle="dashed"
-                selection
-                labels
-                draggable
-                sweep
-                style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 }}
-              />
-          </PlaygroundCard>
+          <div className="uicraft-cards-grid">
+            <motion.div {...cardMotion(0)}>
+              <PlaygroundCard title="Interactive Tech Text" category="Text Animations">
+                <TechText
+                  text="PRODIGY"
+                  fontWeight={700}
+                  fontSize={90}
+                  reveal="letter"
+                  dashLength={4}
+                  dashGap={2}
+                  specks={15}
+                  color="#f4f0ff"
+                  accentColor="#ccff00"
+                  softness={0.7}
+                  strokeWidth={1.5}
+                  speed={1}
+                  lineStyle="dashed"
+                  selection
+                  labels
+                  draggable
+                  sweep
+                  style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 }}
+                />
+              </PlaygroundCard>
+            </motion.div>
 
-          <PlaygroundCard title="Paper Crumple" category="3D Interactions">
-                <PaperCrumple 
-                  src="/assets/paper.webp" 
-                  alt="Hero Image" 
-                  paperColor="#1f1f1f" 
+            <motion.div {...cardMotion(1)}>
+              <PlaygroundCard title="Paper Crumple" category="3D Interactions">
+                <PaperCrumple
+                  src="/assets/paper.webp"
+                  alt="Hero Image"
+                  paperColor="#1f1f1f"
                   shadow={true}
                   shadowOpacity={0.5}
                 />
-          </PlaygroundCard>
+              </PlaygroundCard>
+            </motion.div>
 
-          <PlaygroundCard title="Bell Toggle" category="Microinteractions">
-               <BellToggle 
-                 onBackground="#ccff00" 
-                 onColor="#120c27" 
-                 background="#27272a" 
-                 color="#f5f5f5" 
-                 count={3}
-               />
-          </PlaygroundCard>
+            <motion.div {...cardMotion(2)}>
+              <PlaygroundCard title="Bell Toggle" category="Microinteractions">
+                <BellToggle
+                  onBackground="#ccff00"
+                  onColor="#120c27"
+                  background="#27272a"
+                  color="#f5f5f5"
+                  count={3}
+                />
+              </PlaygroundCard>
+            </motion.div>
+          </div>
+          </div>
+        </div>
+        <LogoShowcase />
+      </ScrollExpand>
+    </section>
+  );
+}
 
+const LOGO_DESIGNS = [
+  { name: 'APEX', category: 'Brand Identity', src: '/assets/ui-lab-experiment/apex.webp' },
+  { name: 'ASTRAX', category: 'Tech & Aerospace', src: '/assets/ui-lab-experiment/astrax.webp' },
+  { name: 'AXEL', category: 'Monogram Mark', src: '/assets/ui-lab-experiment/axel.webp' },
+  { name: 'FORFEX', category: 'Geometric Mark', src: '/assets/ui-lab-experiment/forfex.webp' },
+  { name: 'GARUDA', category: 'Esports & Emblem', src: '/assets/ui-lab-experiment/garuda.webp' },
+  { name: 'NEVA', category: 'Minimalist Mark', src: '/assets/ui-lab-experiment/neva.webp' },
+  { name: 'NEXO', category: 'Modern Tech', src: '/assets/ui-lab-experiment/nexo.webp' },
+  { name: 'STARFIX', category: 'Studio Mark', src: '/assets/ui-lab-experiment/starfix.webp' },
+  { name: 'SUPERIOR', category: 'Wordmark & Icon', src: '/assets/ui-lab-experiment/superior.webp' },
+  { name: 'VAN', category: 'Visual Identity', src: '/assets/ui-lab-experiment/van.webp' },
+  { name: 'XEZ', category: 'Futuristic Mark', src: '/assets/ui-lab-experiment/xez.webp' },
+  { name: 'ZEN', category: 'Clean Symbol', src: '/assets/ui-lab-experiment/zen.webp' },
+];
+
+function LogoShowcase() {
+  return (
+    <div className="logo-showcase-section" id="logos">
+      <div className="logo-showcase-inner">
+        <div className="logo-showcase-head">
+          <div className="section-tag" style={{ justifyContent: 'center', marginBottom: '0.6rem' }}>
+            Visual Identity
+          </div>
+          <h2 className="section-title" style={{ marginBottom: '0.6rem', color: '#ffffff' }}>
+            LOGO <span style={{ color: 'var(--accent-bright)' }}>DESIGNS</span>
+          </h2>
+          <p className="section-subtitle" style={{ margin: '0 auto', color: 'rgba(244, 240, 255, 0.72)', maxWidth: '580px' }}>
+            A curated collection of custom geometric marks, monograms, and brand identities crafted from scratch.
+          </p>
+        </div>
+
+        <div className="uicraft-cards-grid">
+          {LOGO_DESIGNS.map((logo, idx) => (
+            <motion.div
+              key={logo.name}
+              className="logo-card"
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{
+                duration: 0.45,
+                delay: (idx % 3) * 0.1,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+            >
+              <div className="logo-card-stage">
+                <img
+                  src={logo.src}
+                  alt={`${logo.name} Logo Design`}
+                  className="logo-card-img"
+                  loading="lazy"
+                  draggable={false}
+                />
+              </div>
+              <div className="logo-card-meta">
+                <div className="logo-card-title">{logo.name}</div>
+                <div className="logo-card-cat">{logo.category}</div>
+              </div>
+            </motion.div>
+          ))}
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -2073,10 +2181,19 @@ function Experience() {
    CONTACT HERO & FOOTER (LANDO NORRIS FOOTER STYLE)
    ============================================================ */
 function Contact() {
+  const contactRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: contactRef,
+    offset: ['start 0.95', 'start 0.25'],
+  });
+
   return (
-    <section className="contact-section" id="contact">
+    <section className="contact-section" id="contact" ref={contactRef}>
       <div className="contact-bg-glow" />
-      <div className="contact-inner" data-reveal>
+      <div className="contact-inner">
+        <div className="contact-thankyou-wrap">
+          <ThankyouSignature progress={scrollYProgress} strokeWidth={3.5} />
+        </div>
         <div className="section-tag" style={{ justifyContent: 'center' }}>
           Mulai Project
         </div>
@@ -2334,10 +2451,8 @@ export default function App() {
             <ActiveProjects />
             <HistoryProjects />
             <GameCorner />
-            <UiCraftSection />
             <Achievements />
-            <TechStack />
-            <Experience />
+            <UiCraftSection />
             <Contact />
             <Footer />
           </main>

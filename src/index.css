@@ -2039,14 +2039,178 @@ button { font-family: inherit; border: none; background: none; }
 }
 
 /* ============================================================
+   UI CRAFT SPOTLIGHT OVERLAY & STAGGERED GRID
+   ============================================================ */
+.uicraft-hero-viewport {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5.5rem 2rem 3rem;
+  box-sizing: border-box;
+}
+
+.uicraft-overlay-inner {
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  text-align: center;
+}
+
+.uicraft-overlay-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.uicraft-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  width: 100%;
+  text-align: left;
+}
+
+@media (max-width: 960px) {
+  .uicraft-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .uicraft-hero-viewport {
+    padding: 5rem 1.25rem 2.5rem;
+  }
+  .uicraft-overlay-inner {
+    gap: 1rem;
+    padding: 0.5rem 0;
+  }
+  .uicraft-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+}
+
+/* ============================================================
+   LOGO DESIGN SHOWCASE (MATCHES 3-COLUMN UI CRAFT GRID)
+   ============================================================ */
+.logo-showcase-section {
+  width: 100%;
+  background: transparent;
+  padding: 2rem 2rem 7rem;
+  position: relative;
+  z-index: 2;
+}
+
+.logo-showcase-inner {
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.logo-showcase-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.logo-card {
+  background: #120c27;
+  border: 1px solid rgba(167, 159, 207, 0.16);
+  border-radius: 16px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  transition: transform 0.35s var(--ease-expo), border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.logo-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(192, 132, 252, 0.5);
+  box-shadow: 0 20px 40px -15px rgba(168, 85, 247, 0.28);
+}
+
+.logo-card-stage {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #000000;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.logo-card-img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  transition: transform 0.4s var(--ease-expo);
+}
+
+.logo-card:hover .logo-card-img {
+  transform: scale(1.07);
+}
+
+.logo-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0 0.25rem 0.15rem;
+}
+
+.logo-card-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f4f0ff;
+  letter-spacing: 0.01em;
+}
+
+.logo-card-cat {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a79fcf;
+}
+
+@media (max-width: 640px) {
+  .logo-showcase-section {
+    padding: 3rem 1.25rem 5rem;
+  }
+}
+
+/* ============================================================
    CONTACT HERO & FOOTER (LANDO NORRIS FOOTER STYLE)
    ============================================================ */
 .contact-section {
   position: relative;
-  padding: 8rem 3rem 5rem;
+  padding: 7rem 3rem 5rem;
   text-align: center;
   overflow: hidden;
   z-index: 2;
+  background: #050408;
+  color: #f4f0ff;
+}
+
+.contact-thankyou-wrap {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto 2.5rem;
+  pointer-events: none;
 }
 
 .contact-bg-glow {
@@ -2056,7 +2220,7 @@ button { font-family: inherit; border: none; background: none; }
   transform: translateX(-50%);
   width: 1000px;
   height: 500px;
-  background: radial-gradient(ellipse at bottom, rgba(168, 85, 247, 0.35) 0%, transparent 70%);
+  background: radial-gradient(ellipse at bottom, rgba(168, 85, 247, 0.28) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -2093,7 +2257,7 @@ button { font-family: inherit; border: none; background: none; }
 
 .contact-sub {
   font-size: 1.2rem;
-  color: var(--text-muted);
+  color: rgba(244, 240, 255, 0.68);
   margin-bottom: 3rem;
   max-width: 600px;
   margin-left: auto;
@@ -2119,7 +2283,7 @@ button { font-family: inherit; border: none; background: none; }
   font-family: var(--font-display);
   font-size: clamp(0.85rem, 4.2vw, 2.85rem);
   font-weight: 900;
-  color: var(--text);
+  color: #f4f0ff;
   padding-bottom: 0.25rem;
   max-width: 100%;
   white-space: nowrap;
@@ -2138,12 +2302,24 @@ button { font-family: inherit; border: none; background: none; }
   gap: 1.5rem;
 }
 
+.contact-section .btn-outline {
+  color: #f4f0ff;
+  border-color: rgba(192, 132, 252, 0.32);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.contact-section .btn-outline:hover {
+  border-color: var(--accent-bright);
+  color: var(--accent-bright);
+  background: rgba(168, 85, 247, 0.12);
+}
+
 .footer {
   position: relative;
   padding: 3rem 3rem 2rem;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   z-index: 2;
-  background: transparent;
+  background: #050408;
 }
 
 .footer-big-brand {
@@ -2155,7 +2331,7 @@ button { font-family: inherit; border: none; background: none; }
   line-height: 1;
   text-align: center;
   margin: 2rem 0;
-  -webkit-text-stroke: 2px rgba(168, 85, 247, 0.25);
+  -webkit-text-stroke: 2px rgba(168, 85, 247, 0.32);
   color: transparent;
   user-select: none;
   transition: -webkit-text-stroke 0.4s ease;
@@ -2173,7 +2349,53 @@ button { font-family: inherit; border: none; background: none; }
   padding-top: 2rem;
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  color: var(--text-muted);
+  color: rgba(244, 240, 255, 0.52);
+}
+
+@media (max-width: 640px) {
+  .contact-section {
+    padding: 4.5rem 1.25rem 3.5rem;
+  }
+  .contact-thankyou-wrap {
+    margin-bottom: 1.75rem;
+  }
+  .contact-title {
+    font-size: clamp(1.75rem, 8.2vw, 3rem);
+    margin-bottom: 1.25rem;
+  }
+  .contact-sub {
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+  }
+  .contact-email-wrap {
+    padding: 0;
+    margin-bottom: 2rem;
+  }
+  .contact-email-btn {
+    font-size: clamp(0.75rem, 3.6vw, 1.35rem);
+  }
+  .social-btns-row {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .contact-section .btn-outline {
+    white-space: nowrap;
+    padding: 0.65rem 1.15rem;
+    font-size: 0.78rem;
+  }
+  .footer {
+    padding: 2.5rem 1.25rem 2rem;
+  }
+  .footer-big-brand {
+    font-size: clamp(2.5rem, 13vw, 4.5rem);
+    margin: 1.25rem 0;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: center;
+    font-size: 0.72rem;
+  }
 }
 
 /* ============================================================
