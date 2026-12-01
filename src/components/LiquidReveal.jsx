@@ -140,6 +140,18 @@ export default function LiquidReveal({
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [isMobileOrTouch, setIsMobileOrTouch] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth <= 1024 || window.matchMedia?.('(pointer: coarse)')?.matches;
+  });
+
+  useEffect(() => {
+    const check = () => {
+      setIsMobileOrTouch(window.innerWidth <= 1024 || window.matchMedia?.('(pointer: coarse)')?.matches);
+    };
+    window.addEventListener('resize', check, { passive: true });
+    return () => window.removeEventListener('resize', check);
+  }, []);
 
   const pointerRef = useRef({
     x: 0.5,
@@ -149,6 +161,7 @@ export default function LiquidReveal({
   });
 
   useEffect(() => {
+    if (isMobileOrTouch) return;
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
@@ -326,7 +339,7 @@ export default function LiquidReveal({
       gl.deleteBuffer(posBuf);
       gl.deleteProgram(program);
     };
-  }, [baseSrc, revealSrc]);
+  }, [baseSrc, revealSrc, isMobileOrTouch]);
 
   const updatePointer = (clientX, clientY) => {
     const rect = containerRef.current?.getBoundingClientRect();
@@ -335,10 +348,22 @@ export default function LiquidReveal({
     pointerRef.current.y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
   };
 
-  if (webglFailed) {
+  if (isMobileOrTouch || webglFailed) {
     return (
       <div className={`spotlight-reveal-container ${className}`}>
-        <img src={baseSrc} alt="Base Portrait" className="spotlight-base" />
+        <img
+          src={baseSrc}
+          alt="Pradipta Endra Maulana"
+          className="spotlight-base"
+          draggable={false}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            objectPosition: 'center bottom',
+            display: 'block',
+          }}
+        />
       </div>
     );
   }

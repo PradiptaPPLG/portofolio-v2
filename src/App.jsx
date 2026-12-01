@@ -280,10 +280,13 @@ function CommandPalette({ open, onClose }) {
     { section: 'NAVIGATE', label: 'Go to Project History', icon: <Briefcase size={16} />, action: () => { document.getElementById('history')?.scrollIntoView({ behavior: 'smooth' }); onClose(); } },
     { section: 'NAVIGATE', label: 'Go to Game Corner', icon: <Gamepad2 size={16} />, action: () => { document.getElementById('games')?.scrollIntoView({ behavior: 'smooth' }); onClose(); } },
     { section: 'NAVIGATE', label: 'Go to Achievements', icon: <Award size={16} />, action: () => { document.getElementById('achievements')?.scrollIntoView({ behavior: 'smooth' }); onClose(); } },
+    { section: 'NAVIGATE', label: 'Go to UI Lab & Experiments', icon: <Sparkles size={16} />, action: () => { const el = document.getElementById('uicraft'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + window.innerHeight * 1.1, behavior: 'smooth' }); onClose(); } },
+    { section: 'NAVIGATE', label: 'Go to Logo Designs', icon: <Cpu size={16} />, action: () => { const el = document.getElementById('uicraft'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + window.innerHeight * 2.45, behavior: 'smooth' }); onClose(); } },
+    { section: 'NAVIGATE', label: 'Go to Contact', icon: <Mail size={16} />, action: () => { document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); onClose(); } },
     { section: 'CONTACT', label: 'Copy Email — pradipta02032009@gmail.com', icon: <Mail size={16} />, action: () => { navigator.clipboard.writeText('pradipta02032009@gmail.com'); alert('Email copied!'); onClose(); } },
     { section: 'CONTACT', label: 'Copy Phone — +62 838 4055 9238', icon: <Phone size={16} />, action: () => { navigator.clipboard.writeText('+62 838 4055 9238'); alert('Phone copied!'); onClose(); } },
-    { section: 'SOCIAL', label: 'GitHub', icon: <GitBranch size={16} />, action: () => { window.open('https://github.com', '_blank'); onClose(); } },
-    { section: 'SOCIAL', label: 'LinkedIn', icon: <Link2 size={16} />, action: () => { window.open('https://linkedin.com', '_blank'); onClose(); } }
+    { section: 'SOCIAL', label: 'GitHub', icon: <GitBranch size={16} />, action: () => { window.open('https://github.com/PradiptaPPLG', '_blank'); onClose(); } },
+    { section: 'SOCIAL', label: 'LinkedIn', icon: <Link2 size={16} />, action: () => { window.open('https://www.linkedin.com/in/pradipta-endra-maulana-819525350/', '_blank'); onClose(); } }
   ];
 
   const filtered = commands.filter(c => c.label.toLowerCase().includes(search.toLowerCase()));
@@ -414,10 +417,10 @@ function MenuOverlay({ open, onClose }) {
               </div>
             </div>
             <div className="menu-socials">
-              <a href="https://github.com" target="_blank" rel="noreferrer" className="menu-social-link">
+              <a href="https://github.com/PradiptaPPLG" target="_blank" rel="noreferrer" className="menu-social-link">
                 GitHub
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="menu-social-link">
+              <a href="https://www.linkedin.com/in/pradipta-endra-maulana-819525350/" target="_blank" rel="noreferrer" className="menu-social-link">
                 LinkedIn
               </a>
               <a href="mailto:pradipta02032009@gmail.com" className="menu-social-link">
@@ -2293,10 +2296,10 @@ function Contact() {
           </a>
         </div>
         <div className="social-btns-row">
-          <a href="https://github.com" target="_blank" rel="noreferrer" className="btn-outline">
+          <a href="https://github.com/PradiptaPPLG" target="_blank" rel="noreferrer" className="btn-outline">
             <GitBranch size={16} /> GitHub
           </a>
-          <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="btn-outline">
+          <a href="https://www.linkedin.com/in/pradipta-endra-maulana-819525350/" target="_blank" rel="noreferrer" className="btn-outline">
             <Link2 size={16} /> LinkedIn
           </a>
           <a href="mailto:pradipta02032009@gmail.com" className="btn-outline">

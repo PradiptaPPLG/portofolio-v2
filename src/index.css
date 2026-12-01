@@ -3700,11 +3700,18 @@ video {
    MOBILE OVERRIDES (LANDO NORRIS STYLE)
    ============================================================ */
 @media (max-width: 768px) {
-  /* HERO PORTRAIT OVERRIDE */
+  /* HERO PORTRAIT & NAME OVERRIDE */
+  .hero-name-behind {
+    justify-content: flex-start !important;
+    padding-top: 15vh !important;
+  }
+  .hero-name-word {
+    font-size: clamp(1.65rem, 10.2vw, 2.75rem) !important;
+  }
   .hero-portrait-frame {
     aspect-ratio: 3.5 / 5 !important;
-    width: 82% !important;
-    max-width: 360px !important;
+    width: 78% !important;
+    max-width: 320px !important;
     bottom: 0 !important;
   }
   
@@ -4041,14 +4048,15 @@ video {
   /* Move running text to the bottom below the portrait on mobile (Lando Norris style) */
   .hero-velocity-bg {
     top: auto !important;
-    bottom: 5% !important;
+    bottom: 3% !important;
+    gap: 0.35rem !important;
     transform: none !important;
     z-index: 60 !important; /* Bring to front so it sits on top of the background nicely */
   }
   
   /* Optionally adjust font size of running text so it fits better at the bottom */
   .hero-velocity-text {
-    font-size: clamp(3rem, 15vw, 5rem) !important;
+    font-size: clamp(1.5rem, 6.5vw, 2.5rem) !important;
   }
 
   /* MOBILE SIZING & HOVER REMOVALS BASED ON FEEDBACK */
