@@ -2387,7 +2387,9 @@ button { font-family: inherit; border: none; background: none; }
     padding: 2.5rem 1.25rem 2rem;
   }
   .footer-big-brand {
-    font-size: clamp(2.5rem, 13vw, 4.5rem);
+    font-size: clamp(1.5rem, 8.2vw, 3.2rem);
+    white-space: nowrap;
+    -webkit-text-stroke: 1.5px rgba(168, 85, 247, 0.36);
     margin: 1.25rem 0;
   }
   .footer-bottom {
