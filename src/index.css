@@ -2352,6 +2352,142 @@ button { font-family: inherit; border: none; background: none; }
   color: rgba(244, 240, 255, 0.52);
 }
 
+img,
+canvas,
+video {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ============================================================
+   HISTORY PROJECTS FLEX CAROUSEL & INSPECT PANEL
+   ============================================================ */
+.history-scroll-track {
+  position: relative;
+  width: 100%;
+}
+
+.history-sticky-stage {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5.5rem 0 2.5rem;
+  box-sizing: border-box;
+}
+
+.history-carousel-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(440px, 60vh, 580px);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.history-inspect-card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.25rem;
+  margin: 0 auto;
+  width: min(720px, calc(100% - 2rem));
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  border-radius: 16px;
+  padding: 1.15rem 1.4rem;
+  box-shadow: 0 20px 50px -15px rgba(15, 10, 30, 0.22);
+  pointer-events: none;
+  z-index: 5;
+  text-align: left;
+}
+
+.history-inspect-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.history-inspect-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  background: rgba(168, 85, 247, 0.1);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+}
+
+.history-inspect-hint {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.history-inspect-title {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.8vw, 1.25rem);
+  font-weight: 800;
+  color: var(--text);
+  margin: 0 0 0.4rem;
+  line-height: 1.25;
+}
+
+.history-inspect-desc {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0 0 0.75rem;
+}
+
+.history-inspect-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+@media (max-width: 640px) {
+  .history-sticky-stage {
+    padding: 4.5rem 0 1.5rem;
+    justify-content: flex-start;
+  }
+  .history-scroll-section .container {
+    padding: 0 1.25rem;
+  }
+  .history-scroll-section .projects-header {
+    margin-bottom: 1rem !important;
+  }
+  .history-scroll-section .section-title {
+    font-size: clamp(1.9rem, 9vw, 2.75rem);
+    margin-bottom: 0.5rem !important;
+  }
+  .history-scroll-section .section-subtitle {
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+  .history-carousel-stage {
+    height: 410px;
+  }
+  .history-inspect-card {
+    bottom: 0.5rem;
+    padding: 0.85rem 1rem;
+    width: calc(100% - 1rem);
+  }
+  .history-inspect-desc {
+    font-size: 0.8rem;
+    margin-bottom: 0.55rem;
+  }
+}
+
 @media (max-width: 640px) {
   .contact-section {
     padding: 4.5rem 1.25rem 3.5rem;

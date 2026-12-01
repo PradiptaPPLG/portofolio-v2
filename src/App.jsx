@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { ReactLenis } from 'lenis/react';
 import 'lenis/dist/lenis.css';
 import { createPortal } from 'react-dom';
@@ -13,6 +13,7 @@ import ScrollVelocity from './components/ScrollVelocity';
 import Signature from './components/Signature';
 import CatchMeOnSignature from './components/CatchMeOnSignature';
 import ThankyouSignature from './components/ThankyouSignature';
+import FlexCarousel from './components/FlexCarousel';
 import RotatingText from './components/RotatingText';
 import { SiReact, SiNextdotjs, SiNodedotjs, SiExpress, SiPostgresql, SiPrisma, SiDocker, SiKubernetes } from 'react-icons/si';
 import { FaAws } from 'react-icons/fa';
@@ -1945,87 +1946,168 @@ function ActiveProjects() {
    HISTORY PROJECTS (ARCHIVED COMMERCIAL & EARLIER WORKS)
    ============================================================ */
 function HistoryProjects() {
+  const [filter, setFilter] = useState('all');
+  const [inspected, setInspected] = useState(null);
+  const [scrollProg, setScrollProg] = useState(0);
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth <= 640 : false));
+  const historyTrackRef = useRef(null);
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 640);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const filteredProjects = useMemo(() => {
+    if (filter === 'laravel') {
+      return HISTORY_PROJECTS.filter((p) => p.tech.some((t) => /laravel|php/i.test(t)));
+    }
+    if (filter === 'react') {
+      return HISTORY_PROJECTS.filter((p) => p.tech.some((t) => /react|ai/i.test(t)));
+    }
+    if (filter === 'web') {
+      return HISTORY_PROJECTS.filter((p) => !p.tech.some((t) => /laravel|react/i.test(t)));
+    }
+    return HISTORY_PROJECTS;
+  }, [filter]);
+
+  const { scrollYProgress } = useScroll({
+    target: historyTrackRef,
+    offset: ['start start', 'end end'],
+  });
+
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    // Delay phase [0 .. 0.16] holds at project 01, then [0.16 .. 0.92] scrolls horizontally
+    const delayed = v <= 0.16 ? 0 : v >= 0.92 ? 1 : (v - 0.16) / 0.76;
+    setScrollProg(delayed);
+  });
+
+  const carouselItems = useMemo(
+    () =>
+      filteredProjects.map((p) => ({
+        src: p.image,
+        alt: p.title,
+        title: p.title,
+        subtitle: `${p.year} · ${p.tech.slice(0, 3).join(' · ')}`,
+        desc: p.desc,
+        tech: p.tech,
+        year: p.year,
+        num: p.num,
+      })),
+    [filteredProjects]
+  );
+
+  const trackHeightVh = Math.max(190, filteredProjects.length * 18 + 110);
+
   return (
-    <section className="section section-alt" id="history">
-      <div className="container">
-        <div className="projects-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem', marginBottom: '2.5rem' }}>
-          <div>
-            <div className="section-tag" data-reveal>Archive</div>
-            <h2 className="section-title" data-reveal style={{ marginBottom: '1rem' }}>
-              History<br />
-              <em>Projects</em>
-            </h2>
-            <p className="section-subtitle" style={{ maxWidth: '640px', margin: 0, color: 'var(--text-muted)' }} data-reveal>
-              A chronological archive of commercial management systems, enterprise portals, and earlier web development milestones.
-            </p>
-          </div>
-          <div data-reveal style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-            <GlideSelect
-              options={[
-                { value: 'all', label: 'All Projects', tag: '14' },
-                { value: 'web', label: 'Web Apps', tag: '12' },
-                { value: 'mobile', label: 'Mobile Apps', tag: '2' },
-                { value: 'ui', label: 'UI/UX', tag: 'Archive' }
-              ]}
-              defaultValue="all"
-              onChange={(value, option) => console.log('Selected category:', value)}
-              ariaLabel="Filter category"
-              showTags
-              accentColor="#a855f7"
-              surfaceColor="var(--surface-2)"
-              highlightColor="var(--border)"
-              textColor="var(--text)"
-              size="md"
-              radius={8}
-              menuWidth={180}
-              placement="bottom"
-              align="right"
-              popDuration={180}
-              glideDuration={220}
-              rememberPosition
-            />
-            <a
-              href="https://github.com/PradiptaPPLG"
-              target="_blank"
-              rel="noreferrer"
-              className="btn-outline"
-            >
-              All Repositories <ArrowUpRight size={16} />
-            </a>
-          </div>
-        </div>
-
-        <div className="race-table-container" data-reveal>
-          <div className="table-row-head">
-            <div>No</div>
-            <div>Project & Specs</div>
-            <div>Technologies</div>
-            <div>Year</div>
-            <div>Photo</div>
-          </div>
-
-          <AnimatedList displayScrollbar={false} showGradients={false}>
-            {HISTORY_PROJECTS.map((p) => (
-              <div key={p.num} className="table-row-item">
-                <div className="proj-num">{p.num}</div>
-                <div className="proj-title-wrap">
-                  <div className="proj-main-title">{p.title}</div>
-                  <div className="proj-sub-desc">{p.desc}</div>
-                </div>
-                <div className="proj-tech-pills">
-                  {p.tech.map((t) => (
-                    <span key={t} className="tech-pill">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <div className="proj-year">{p.year}</div>
-                <div>
-                  <img src={p.image} alt={p.title} className="proj-action-photo" />
-                </div>
+    <section
+      className="section section-alt history-scroll-section"
+      id="history"
+      ref={historyTrackRef}
+      style={{ padding: 0 }}
+    >
+      <div className="history-scroll-track" style={{ height: `${trackHeightVh}vh` }}>
+        <div className="history-sticky-stage">
+          <div className="container">
+            <div className="projects-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
+              <div>
+                <div className="section-tag">Archive</div>
+                <h2 className="section-title" style={{ marginBottom: '0.75rem' }}>
+                  History<br />
+                  <em>Projects</em>
+                </h2>
+                <p className="section-subtitle" style={{ maxWidth: '640px', margin: 0, color: 'var(--text-muted)' }}>
+                  Scroll down to explore the chronological archive, or click any project to inspect its details.
+                </p>
               </div>
-            ))}
-          </AnimatedList>
+              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                <GlideSelect
+                  options={[
+                    { value: 'all', label: 'All Projects', tag: String(HISTORY_PROJECTS.length) },
+                    { value: 'laravel', label: 'Laravel & PHP', tag: '3' },
+                    { value: 'react', label: 'React & AI', tag: '3' },
+                    { value: 'web', label: 'Frontend Web', tag: '8' }
+                  ]}
+                  defaultValue="all"
+                  onChange={(value) => {
+                    setInspected(null);
+                    setScrollProg(0);
+                    setFilter(value);
+                  }}
+                  ariaLabel="Filter category"
+                  showTags
+                  accentColor="#a855f7"
+                  surfaceColor="var(--surface-2)"
+                  highlightColor="var(--border)"
+                  textColor="var(--text)"
+                  size="md"
+                  radius={8}
+                  menuWidth={190}
+                  placement="bottom"
+                  align="right"
+                  popDuration={180}
+                  glideDuration={220}
+                  rememberPosition
+                />
+                <a
+                  href="https://github.com/PradiptaPPLG"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-outline"
+                >
+                  All Repositories <ArrowUpRight size={16} />
+                </a>
+              </div>
+            </div>
+
+            <div className="history-carousel-stage">
+              <FlexCarousel
+                items={carouselItems}
+                preset="liquid"
+                intro="rise"
+                fit="natural"
+                cardHeight={isMobile ? 0.34 : 0.48}
+                gap={isMobile ? 12 : 18}
+                radius={isMobile ? 10 : 14}
+                lensWidth={isMobile ? 0.88 : undefined}
+                lensHeight={isMobile ? 0.85 : undefined}
+                squeeze={0.2}
+                focusOnClick
+                captions
+                captureWheel={false}
+                followCursor={false}
+                scrollProgress={scrollProg}
+                onFocusChange={(isOpen, item) => setInspected(isOpen ? item : null)}
+              />
+
+              <AnimatePresence>
+                {inspected && (
+                  <motion.div
+                    key={inspected.num}
+                    className="history-inspect-card"
+                    initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 12, scale: 0.98 }}
+                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <div className="history-inspect-meta">
+                      <span className="history-inspect-badge">#{inspected.num} · {inspected.year}</span>
+                      <span className="history-inspect-hint">Click image, drag, or press Esc to close</span>
+                    </div>
+                    <h3 className="history-inspect-title">{inspected.title}</h3>
+                    <p className="history-inspect-desc">{inspected.desc}</p>
+                    <div className="history-inspect-tech">
+                      {inspected.tech.map((t) => (
+                        <span key={t} className="tech-pill">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -2261,10 +2343,11 @@ export default function App() {
     }
     window.scrollTo(0, 0);
 
-    // Prevent right-click context menu on images
+    // Prevent right-click context menu on images, WebGL canvases, and videos
     const handleContextMenu = (e) => {
       const target = e.target;
-      if (target && target.tagName && target.tagName.toLowerCase() === 'img') {
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'img' || tag === 'canvas' || tag === 'video' || target?.closest?.('.flex-carousel, .logo-card')) {
         e.preventDefault();
       }
     };
