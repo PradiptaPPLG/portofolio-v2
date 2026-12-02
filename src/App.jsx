@@ -434,22 +434,39 @@ function MenuOverlay({ open, onClose }) {
   );
 }
 
+function useIsMobile(maxWidth = 768) {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= maxWidth : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${maxWidth}px)`);
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, [maxWidth]);
+
+  return isMobile;
+}
+
 /* ============================================================
    HERO — SCROLL-DRIVEN STAGE
    Initial: Big portrait, giant text behind.
    Scroll: Portrait shrinks, bottom info fades in.
    ============================================================ */
 function Hero({ loaded }) {
+  const isMobile = useIsMobile(768);
   const containerRef = useRef(null);
   const [startText, setStartText] = useState(false);
 
   useEffect(() => {
-    if (loaded) {
+    if (loaded && !isMobile) {
       // Tunggu sampai layar loader selesai slide up (sekitar 0.8s)
       const timer = setTimeout(() => setStartText(true), 700);
       return () => clearTimeout(timer);
     }
-  }, [loaded]);
+  }, [loaded, isMobile]);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -472,6 +489,36 @@ function Hero({ loaded }) {
   const nameY = useTransform(scrollYProgress, [0, 0.8], ['0%', '25%']);
   const nameOpacity = useTransform(scrollYProgress, v => Math.max(0, Math.min(1, 1 - (v - 0.4) / 0.5)));
 
+  if (isMobile) {
+    return (
+      <div ref={containerRef} className="hero-scroll-outer hero-mobile-static" id="home">
+        <div className="hero-sticky hero-mobile-sticky">
+          <div className="hero-front-layer hero-mobile-layer">
+            {/* Nama statis tanpa animasi GSAP/StrokeText di mobile */}
+            <div className="hero-name-behind hero-name-static-mobile" aria-hidden="true">
+              <span>PRADIPTA</span>
+              <span>ENDRA</span>
+              <span>MAULANA</span>
+            </div>
+
+            <div className="hero-portrait-frame">
+              <img
+                src="/assets/transisi01.webp"
+                alt="Pradipta Endra Maulana"
+                className="hero-portrait-static-img"
+                loading="eager"
+              />
+            </div>
+          </div>
+
+          <div className="hero-mobile-tagline">
+            <span>CREATIVE DEVELOPER</span>
+            <span>INNOVATIVE EXPERIENCES</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div ref={containerRef} className="hero-scroll-outer" id="home">
@@ -603,6 +650,7 @@ function Hero({ loaded }) {
    MANIFESTO SECTION
    ============================================================ */
 function BiodataSection({ showRecruiterModal, setShowRecruiterModal }) {
+  const isMobile = useIsMobile(768);
   const [showCvModal, setShowCvModal] = useState(false);
   const [copiedField, setCopiedField] = useState(null);
 
@@ -675,6 +723,106 @@ function BiodataSection({ showRecruiterModal, setShowRecruiterModal }) {
       transition: { delay: 0.45, duration: 0.4 } 
     }
   };
+
+  const biodataContent = isMobile ? (
+    <section className="biodata-manifesto-section biodata-mobile-static">
+      <div className="biodata-manifesto-grid">
+        <div className="biodata-manifesto-col align-right">
+          <h3 className="biodata-manifesto-title">PERSONAL INTEL</h3>
+          {biodataLines.map((line, i) => (
+            <div key={i} className="biodata-item-wrap align-right">
+              <span className="biodata-manifesto-label">{line.label}</span>
+              <div className="manifesto-line-wrap">
+                <div className={`manifesto-line biodata-manifesto-text ${line.highlight ? 'is-highlight-text' : ''}`}>
+                  {line.text}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="biodata-manifesto-col">
+          <h3 className="biodata-manifesto-title">CORE COMPETENCIES</h3>
+          <div className="biodata-skills-wrap">
+            {skillLines.map((line, i) => (
+              <div key={i} className="manifesto-line-wrap">
+                <div className={`manifesto-line biodata-manifesto-text ${line.highlight ? 'is-highlight-text' : ''}`}>
+                  {line.text}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="cv-buttons-wrap">
+            <a href="/assets/Pradipta_Endra_Maulana_CV.pdf" download="Pradipta_Endra_Maulana_CV.pdf" className="cv-btn">
+              <Download size={18} /> Download CV
+            </a>
+            <button onClick={() => setShowCvModal(true)} className="cv-btn icon-only">
+              <Eye size={18} />
+            </button>
+            <button onClick={() => setShowRecruiterModal(true)} className="cv-btn recruiter-btn">
+              For recruiters &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {showCvModal && (
+            <motion.div
+              className="cv-modal-overlay"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowCvModal(false)}
+            >
+              <motion.div
+                className="cv-modal"
+                initial={{ scale: 0.95, opacity: 0, y: 20 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.95, opacity: 0, y: 20 }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="cv-modal-header">
+                  <div className="cv-modal-title">
+                    <FileText size={20} style={{ color: 'var(--accent-bright)' }} />
+                    Curriculum Vitae
+                  </div>
+                  <div className="cv-modal-actions">
+                    <a
+                      href="/assets/Pradipta_Endra_Maulana_CV.pdf"
+                      download="Pradipta_Endra_Maulana_CV.pdf"
+                      className="cv-modal-download"
+                    >
+                      <Download size={15} /> Download
+                    </a>
+                    <button
+                      onClick={() => setShowCvModal(false)}
+                      className="cv-modal-close"
+                      aria-label="Close modal"
+                    >
+                      <X size={20} />
+                    </button>
+                  </div>
+                </div>
+                <div className="cv-modal-body">
+                  <iframe
+                    src="/assets/Pradipta_Endra_Maulana_CV.pdf#view=FitH"
+                    title="CV Pradipta Endra Maulana"
+                    className="cv-iframe"
+                  />
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
+    </section>
+  ) : null;
+
+  if (isMobile) return biodataContent;
 
   return (
     <motion.section 

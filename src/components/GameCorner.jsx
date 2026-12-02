@@ -220,9 +220,80 @@ function CartridgeCard({ game, isActive, onSelect, onPlay }) {
   );
 }
 
+const comicBounceSpring = {
+  type: 'spring',
+  stiffness: 430,
+  damping: 17,
+  mass: 0.85,
+};
+
+const comicContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.05,
+    },
+  },
+};
+
+const comicPopVariants = {
+  hidden: { opacity: 0, y: 26, scale: 0.84, rotate: -1.5 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    rotate: 0,
+    transition: comicBounceSpring,
+  },
+};
+
+const comicTitleWordVariants = (tiltDeg = 0) => ({
+  hidden: { opacity: 0, y: 28, scale: 0.8, rotate: tiltDeg },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    rotate: 0,
+    transition: { ...comicBounceSpring, stiffness: 460, damping: 16 },
+  },
+});
+
+const comicCardDeckVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.12,
+      delayChildren: 0.18,
+    },
+  },
+};
+
+const comicCardItemVariants = {
+  hidden: { opacity: 0, y: 40, scale: 0.82, rotate: -2 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    rotate: 0,
+    transition: { ...comicBounceSpring, stiffness: 390, damping: 16 },
+  },
+};
+
 export default function GameCorner() {
   const [selectedId, setSelectedId] = useState(GAMES[0].id);
   const [playingGame, setPlayingGame] = useState(null);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth > 768 : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 769px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   const activeGame = GAMES.find((g) => g.id === selectedId) || GAMES[0];
   const isCross =
@@ -241,23 +312,41 @@ export default function GameCorner() {
     <section className="section section-alt game-corner-section" id="games">
       <div className="container">
         {/* Section Header */}
-        <div className="game-corner-header" data-reveal>
+        <motion.div
+          className="game-corner-header"
+          variants={isDesktop ? comicContainerVariants : undefined}
+          initial={isDesktop ? 'hidden' : false}
+          whileInView={isDesktop ? 'visible' : undefined}
+          viewport={{ once: true, amount: 0.25 }}
+        >
           <div>
-            <div className="game-manga-tag">
+            <motion.div className="game-manga-tag" variants={isDesktop ? comicPopVariants : undefined}>
               <Gamepad2 size={15} />
               <span>INTERACTIVE 3D ARCADE</span>
               <span className="game-manga-sfx" aria-hidden="true">ゲーム!</span>
-            </div>
+            </motion.div>
             <h2 className="section-title game-manga-title">
-              <span className="game-manga-word-top">GAME</span>
-              <em className="game-manga-word-bottom">CORNER</em>
+              <motion.span
+                className="game-manga-word-top"
+                style={{ display: 'inline-block' }}
+                variants={isDesktop ? comicTitleWordVariants(-2) : undefined}
+              >
+                GAME
+              </motion.span>
+              <motion.em
+                className="game-manga-word-bottom"
+                style={{ display: 'inline-block' }}
+                variants={isDesktop ? comicTitleWordVariants(2) : undefined}
+              >
+                CORNER
+              </motion.em>
             </h2>
-            <p className="game-manga-subtitle">
+            <motion.p className="game-manga-subtitle" variants={isDesktop ? comicPopVariants : undefined}>
               Select an arcade cartridge to inspect specs & controls, or insert & play directly in your browser.
-            </p>
+            </motion.p>
           </div>
 
-          <div className="game-corner-header-actions">
+          <motion.div className="game-corner-header-actions" variants={isDesktop ? comicPopVariants : undefined}>
             <a
               href="https://github.com/PradiptaPPLG"
               target="_blank"
@@ -266,24 +355,37 @@ export default function GameCorner() {
             >
               Game Repositories <ExternalLink size={15} />
             </a>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
         {/* 3D Arcade Cartridge Deck */}
-        <div className="arcade-deck-grid" data-reveal>
+        <motion.div
+          className="arcade-deck-grid"
+          variants={isDesktop ? comicCardDeckVariants : undefined}
+          initial={isDesktop ? 'hidden' : false}
+          whileInView={isDesktop ? 'visible' : undefined}
+          viewport={{ once: true, amount: 0.2 }}
+        >
           {GAMES.map((game) => (
-            <CartridgeCard
-              key={game.id}
-              game={game}
-              isActive={game.id === activeGame.id}
-              onSelect={() => setSelectedId(game.id)}
-              onPlay={(g) => setPlayingGame(g)}
-            />
+            <motion.div key={game.id} variants={isDesktop ? comicCardItemVariants : undefined}>
+              <CartridgeCard
+                game={game}
+                isActive={game.id === activeGame.id}
+                onSelect={() => setSelectedId(game.id)}
+                onPlay={(g) => setPlayingGame(g)}
+              />
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
 
         {/* Console HUD Inspector for Active Cartridge */}
-        <div className="arcade-hud-shell" data-reveal>
+        <motion.div
+          className="arcade-hud-shell"
+          initial={isDesktop ? { opacity: 0, y: 28, scale: 0.94 } : false}
+          whileInView={isDesktop ? { opacity: 1, y: 0, scale: 1 } : undefined}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ ...comicBounceSpring, delay: 0.2 }}
+        >
           <span className="arcade-hud-corner tl" aria-hidden="true" />
           <span className="arcade-hud-corner tr" aria-hidden="true" />
           <span className="arcade-hud-corner bl" aria-hidden="true" />
@@ -401,7 +503,7 @@ export default function GameCorner() {
               </div>
             </motion.div>
           </AnimatePresence>
-        </div>
+        </motion.div>
       </div>
 
       {/* In-Page Playable Arcade Monitor Modal */}
