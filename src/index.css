@@ -3719,10 +3719,10 @@ video {
   /* HERO PORTRAIT & NAME OVERRIDE (SCROLL-SHRINK + SIGNATURE TETAP AKTIF, TANPA OUTLINE NAMA) */
   .hero-portrait-frame {
     aspect-ratio: auto !important;
-    width: 84% !important;
-    max-width: 310px !important;
-    height: 62svh !important;
-    max-height: 460px !important;
+    width: 92% !important;
+    max-width: 390px !important;
+    height: 82% !important;
+    max-height: none !important;
     bottom: 0 !important;
   }
   .hero-portrait-static-img {
@@ -4070,13 +4070,13 @@ video {
     width: 90vw !important;
   }
   
-  /* Move running text to the bottom below the portrait on mobile (Lando Norris style) */
+  /* Move running text to the bottom BEHIND the front layer on mobile (Lando Norris style) */
   .hero-velocity-bg {
     top: auto !important;
-    bottom: 3% !important;
+    bottom: 6% !important;
     gap: 0.35rem !important;
     transform: none !important;
-    z-index: 60 !important; /* Bring to front so it sits on top of the background nicely */
+    z-index: 1 !important; /* Stay behind .hero-front-layer (z:2) until white layer shrinks */
   }
   
   /* Optionally adjust font size of running text so it fits better at the bottom */

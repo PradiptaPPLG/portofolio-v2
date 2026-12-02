@@ -478,6 +478,28 @@ function Hero({ loaded }) {
   // Reverting to scaling down so the portrait shrinks along with the frame
   const layerScale = useTransform(scrollYProgress, [0, 1], [1, 0.4]);
   const layerBorderRadius = useTransform(scrollYProgress, [0, 1], ['0px', '48px']);
+
+  // Mobile: berubah dari full-screen (vh) menjadi kotak persegi (vw x vw) di tengah (Lando Norris style)
+  const [viewportSize, setViewportSize] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 393,
+    h: typeof window !== 'undefined' ? window.innerHeight : 852,
+  }));
+
+  useEffect(() => {
+    if (!isMobile) return;
+    const onResize = () => setViewportSize({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [isMobile]);
+
+  const mobileLayerScale = useTransform(scrollYProgress, [0, 1], [1, 0.58]);
+  const mobileLayerHeight = useTransform(scrollYProgress, [0, 1], [viewportSize.h, viewportSize.w]);
+  const mobileLayerTop = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [0, Math.max(0, (viewportSize.h - viewportSize.w) / 2)]
+  );
+  const mobileLayerRadius = useTransform(scrollYProgress, [0, 1], ['0px', '24px']);
   
   // Portrait stays centered
   const portraitY = useTransform(scrollYProgress, [0, 1], ['0%', '0%']);
@@ -511,12 +533,23 @@ function Hero({ loaded }) {
 
         <motion.div 
           className="hero-front-layer"
-          style={{ 
-            scale: layerScale, 
-            y: portraitY, 
-            borderRadius: layerBorderRadius,
-            overflow: 'hidden'
-          }}
+          style={
+            isMobile
+              ? {
+                  scale: mobileLayerScale,
+                  height: mobileLayerHeight,
+                  top: mobileLayerTop,
+                  bottom: 'auto',
+                  borderRadius: mobileLayerRadius,
+                  overflow: 'hidden',
+                }
+              : {
+                  scale: layerScale,
+                  y: portraitY,
+                  borderRadius: layerBorderRadius,
+                  overflow: 'hidden',
+                }
+          }
         >
 
 
@@ -575,20 +608,18 @@ function Hero({ loaded }) {
             </motion.div>
           )}
 
-          {/* Light topography background for the front layer (desktop only) */}
-          {!isMobile && (
-            <Topography 
-              className="hero-front-pattern"
-              lowColor="#e2e2e2"
-              midColor="#cccccc"
-              highColor="#b3b3b3"
-              brightness={1.0}
-              bands={1.5}
-              thickness={0.005}
-              colorMode="uniform"
-              lightMode={false}
-            />
-          )}
+          {/* Light topography background for the front layer */}
+          <Topography 
+            className="hero-front-pattern"
+            lowColor="#e2e2e2"
+            midColor="#cccccc"
+            highColor="#b3b3b3"
+            brightness={1.0}
+            bands={1.5}
+            thickness={0.005}
+            colorMode="uniform"
+            lightMode={false}
+          />
 
           <div className="hero-portrait-frame">
             {isMobile ? (
