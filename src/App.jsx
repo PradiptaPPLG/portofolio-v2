@@ -726,6 +726,9 @@ function BiodataSection({ showRecruiterModal, setShowRecruiterModal }) {
 
   const biodataContent = isMobile ? (
     <section className="biodata-manifesto-section biodata-mobile-static">
+      <div className="biodata-header-logo">
+        <img src="/assets/biodataheaderlogo.webp" alt="Emblem" loading="lazy" />
+      </div>
       <div className="biodata-manifesto-grid">
         <div className="biodata-manifesto-col align-right">
           <h3 className="biodata-manifesto-title">PERSONAL INTEL</h3>
@@ -832,6 +835,9 @@ function BiodataSection({ showRecruiterModal, setShowRecruiterModal }) {
       whileInView="visible"
       viewport={{ once: true, amount: 0.3 }}
     >
+      <div className="biodata-header-logo">
+        <img src="/assets/biodataheaderlogo.webp" alt="Emblem" loading="lazy" />
+      </div>
       <div className="biodata-manifesto-grid">
         
         {/* Left Column: Biodata (Right-Aligned, slides Right-To-Left) */}

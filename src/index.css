@@ -853,9 +853,25 @@ button { font-family: inherit; border: none; background: none; }
   width: 100%;
   padding: 10vh 4vw;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   z-index: 10;
+}
+
+.biodata-header-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: clamp(2rem, 5vh, 3.5rem);
+  pointer-events: none;
+  user-select: none;
+}
+
+.biodata-header-logo img {
+  width: clamp(95px, 12vw, 155px);
+  height: auto;
+  display: block;
 }
 
 .biodata-manifesto-grid {
