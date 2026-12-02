@@ -489,37 +489,6 @@ function Hero({ loaded }) {
   const nameY = useTransform(scrollYProgress, [0, 0.8], ['0%', '25%']);
   const nameOpacity = useTransform(scrollYProgress, v => Math.max(0, Math.min(1, 1 - (v - 0.4) / 0.5)));
 
-  if (isMobile) {
-    return (
-      <div ref={containerRef} className="hero-scroll-outer hero-mobile-static" id="home">
-        <div className="hero-sticky hero-mobile-sticky">
-          <div className="hero-front-layer hero-mobile-layer">
-            {/* Nama statis tanpa animasi GSAP/StrokeText di mobile */}
-            <div className="hero-name-behind hero-name-static-mobile" aria-hidden="true">
-              <span>PRADIPTA</span>
-              <span>ENDRA</span>
-              <span>MAULANA</span>
-            </div>
-
-            <div className="hero-portrait-frame">
-              <img
-                src="/assets/transisi01.webp"
-                alt="Pradipta Endra Maulana"
-                className="hero-portrait-static-img"
-                loading="eager"
-              />
-            </div>
-          </div>
-
-          <div className="hero-mobile-tagline">
-            <span>CREATIVE DEVELOPER</span>
-            <span>INNOVATIVE EXPERIENCES</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div ref={containerRef} className="hero-scroll-outer" id="home">
       <div className="hero-sticky">
@@ -551,77 +520,90 @@ function Hero({ loaded }) {
         >
 
 
-          {/* LAYER 1: Giant name text (moved INSIDE the white layer so it scales and stays visible) */}
-          <motion.div className="hero-name-behind" style={{ y: nameY, opacity: nameOpacity }}>
-            {startText && (
-              <>
-                <div className="hero-name-word">
-                  <StrokeText
-                    text="PRADIPTA"
-                    strokeColor="#c084fc"
-                    fillColor="transparent"
-                    strokeWidth={1.2}
-                    drawDuration={1.8}
-                    fillDelay={0.3}
-                    stagger={0.1}
-                    ease="power2.out"
-                    trigger="mount"
-                    fillMode="wipe"
-                    fontWeight={900}
-                  />
-                </div>
-                <div className="hero-name-word">
-                  <StrokeText
-                    text="ENDRA"
-                    strokeColor="#c084fc"
-                    fillColor="transparent"
-                    strokeWidth={1.2}
-                    drawDuration={1.8}
-                    fillDelay={0.3}
-                    stagger={0.1}
-                    ease="power2.out"
-                    trigger="mount"
-                    fillMode="wipe"
-                    fontWeight={900}
-                  />
-                </div>
-                <div className="hero-name-word">
-                  <StrokeText
-                    text="MAULANA"
-                    strokeColor="#a855f7"
-                    fillColor="transparent"
-                    strokeWidth={1.2}
-                    drawDuration={1.8}
-                    fillDelay={0.3}
-                    stagger={0.1}
-                    ease="power2.out"
-                    trigger="mount"
-                    fillMode="wipe"
-                    fontWeight={900}
-                  />
-                </div>
-              </>
-            )}
-          </motion.div>
+          {/* LAYER 1: Giant name text (hanya di desktop, dihapus di mobile) */}
+          {!isMobile && (
+            <motion.div className="hero-name-behind" style={{ y: nameY, opacity: nameOpacity }}>
+              {startText && (
+                <>
+                  <div className="hero-name-word">
+                    <StrokeText
+                      text="PRADIPTA"
+                      strokeColor="#c084fc"
+                      fillColor="transparent"
+                      strokeWidth={1.2}
+                      drawDuration={1.8}
+                      fillDelay={0.3}
+                      stagger={0.1}
+                      ease="power2.out"
+                      trigger="mount"
+                      fillMode="wipe"
+                      fontWeight={900}
+                    />
+                  </div>
+                  <div className="hero-name-word">
+                    <StrokeText
+                      text="ENDRA"
+                      strokeColor="#c084fc"
+                      fillColor="transparent"
+                      strokeWidth={1.2}
+                      drawDuration={1.8}
+                      fillDelay={0.3}
+                      stagger={0.1}
+                      ease="power2.out"
+                      trigger="mount"
+                      fillMode="wipe"
+                      fontWeight={900}
+                    />
+                  </div>
+                  <div className="hero-name-word">
+                    <StrokeText
+                      text="MAULANA"
+                      strokeColor="#a855f7"
+                      fillColor="transparent"
+                      strokeWidth={1.2}
+                      drawDuration={1.8}
+                      fillDelay={0.3}
+                      stagger={0.1}
+                      ease="power2.out"
+                      trigger="mount"
+                      fillMode="wipe"
+                      fontWeight={900}
+                    />
+                  </div>
+                </>
+              )}
+            </motion.div>
+          )}
 
-          {/* Light topography background for the front layer */}
-          <Topography 
-            className="hero-front-pattern"
-            lowColor="#e2e2e2"
-            midColor="#cccccc"
-            highColor="#b3b3b3"
-            brightness={1.0}
-            bands={1.5}
-            thickness={0.005}
-            colorMode="uniform"
-            lightMode={false}
-          />
+          {/* Light topography background for the front layer (desktop only) */}
+          {!isMobile && (
+            <Topography 
+              className="hero-front-pattern"
+              lowColor="#e2e2e2"
+              midColor="#cccccc"
+              highColor="#b3b3b3"
+              brightness={1.0}
+              bands={1.5}
+              thickness={0.005}
+              colorMode="uniform"
+              lightMode={false}
+            />
+          )}
 
           <div className="hero-portrait-frame">
-            <LiquidReveal
-              baseSrc="/assets/transisi01.webp"
-              revealSrc="/assets/transisi02.webp"
-            />
+            {isMobile ? (
+              <img
+                src="/assets/transisi01.webp"
+                alt="Pradipta Endra Maulana"
+                className="hero-portrait-static-img"
+                loading="eager"
+              />
+            ) : (
+              <LiquidReveal
+                baseSrc="/assets/transisi01.webp"
+                revealSrc="/assets/transisi02.webp"
+              />
+            )}
           </div>
 
           {/* Dark vignette overlay — increases as the whole layer shrinks */}
@@ -1786,11 +1768,11 @@ function Achievements() {
         enabled
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', textAlign: 'center', width: '100%', alignItems: 'center', padding: '2rem' }}>
-          <h2 style={{ fontSize: 'clamp(2.5rem, 5.1vw,  5rem)', margin: 0, fontWeight: 900, textTransform: 'uppercase', lineHeight: 1.1, color: '#ffffff', textShadow: '0 4px 24px rgba(0,0,0,0.8), 0 2px 10px rgba(0,0,0,1)', letterSpacing: '-0.02em', fontFamily: 'var(--font-sans)' }}>
-            LKS AI Jabar Exhibition
+          <h2 style={{ fontSize: 'clamp(2.2rem, 4.6vw, 4.5rem)', margin: 0, fontWeight: 900, textTransform: 'uppercase', lineHeight: 1.1, color: '#ffffff', textShadow: '0 4px 24px rgba(0,0,0,0.8), 0 2px 10px rgba(0,0,0,1)', letterSpacing: '-0.02em', fontFamily: 'var(--font-sans)' }}>
+            <span style={{ color: 'var(--accent-bright)' }}>1st Place</span> LKS AI Jabar (Provincial)
           </h2>
-          <h3 style={{ fontSize: 'clamp(1.5rem, 3.4vw,  3rem)', margin: 0, color: '#ffffff', fontWeight: 800, textShadow: '0 4px 24px rgba(0,0,0,0.8), 0 2px 10px rgba(0,0,0,1)', fontFamily: 'var(--font-sans)' }}>
-            <span style={{ color: 'var(--accent-bright)' }}>1st Place</span> Code & Share UBSI
+          <h3 style={{ fontSize: 'clamp(1.4rem, 3.1vw, 2.8rem)', margin: 0, color: '#ffffff', fontWeight: 800, textShadow: '0 4px 24px rgba(0,0,0,0.8), 0 2px 10px rgba(0,0,0,1)', fontFamily: 'var(--font-sans)' }}>
+            <span style={{ color: 'var(--accent-bright)' }}>1st Place</span> Code & Share UBSI (Ciamis &ndash; Tasik)
           </h3>
         </div>
       </ScrollExpand>
