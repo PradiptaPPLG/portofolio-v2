@@ -782,67 +782,16 @@ function BiodataSection({ showRecruiterModal, setShowRecruiterModal }) {
           </div>
         </div>
       </div>
-
-      {typeof document !== 'undefined' && createPortal(
-        <AnimatePresence>
-          {showCvModal && (
-            <motion.div
-              className="cv-modal-overlay"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowCvModal(false)}
-            >
-              <motion.div
-                className="cv-modal"
-                initial={{ scale: 0.95, opacity: 0, y: 20 }}
-                animate={{ scale: 1, opacity: 1, y: 0 }}
-                exit={{ scale: 0.95, opacity: 0, y: 20 }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="cv-modal-header">
-                  <div className="cv-modal-title">
-                    <FileText size={20} style={{ color: 'var(--accent-bright)' }} />
-                    Curriculum Vitae
-                  </div>
-                  <div className="cv-modal-actions">
-                    <a
-                      href="/assets/Pradipta_Endra_Maulana_CV.pdf"
-                      download="Pradipta_Endra_Maulana_CV.pdf"
-                      className="cv-modal-download"
-                    >
-                      <Download size={15} /> Download
-                    </a>
-                    <button
-                      onClick={() => setShowCvModal(false)}
-                      className="cv-modal-close"
-                      aria-label="Close modal"
-                    >
-                      <X size={20} />
-                    </button>
-                  </div>
-                </div>
-                <div className="cv-modal-body">
-                  <iframe
-                    src="/assets/Pradipta_Endra_Maulana_CV.pdf#view=FitH"
-                    title="CV Pradipta Endra Maulana"
-                    className="cv-iframe"
-                  />
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body
-      )}
     </section>
   ) : null;
 
-  if (isMobile) return biodataContent;
-
   return (
-    <motion.section 
-      className="biodata-manifesto-section"
+    <>
+      {isMobile ? (
+        biodataContent
+      ) : (
+        <motion.section 
+          className="biodata-manifesto-section"
       variants={containerVariants}
       initial="hidden"
       whileInView="visible"
@@ -903,6 +852,8 @@ function BiodataSection({ showRecruiterModal, setShowRecruiterModal }) {
         </div>
 
       </div>
+    </motion.section>
+      )}
 
       {typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
@@ -1150,7 +1101,7 @@ function BiodataSection({ showRecruiterModal, setShowRecruiterModal }) {
         </AnimatePresence>,
         document.body
       )}
-    </motion.section>
+    </>
   );
 }
 
