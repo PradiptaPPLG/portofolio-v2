@@ -3996,25 +3996,37 @@ video {
     overflow-wrap: break-word !important;
   }
   
+  .biodata-manifesto-col {
+    gap: 0.7rem !important;
+  }
+
   .biodata-manifesto-title {
     font-size: 0.75rem !important;
-    margin-bottom: 1rem !important;
+    margin-bottom: 0.25rem !important;
   }
   
   .biodata-manifesto-label {
     font-size: 0.55rem !important;
-    margin-bottom: 0.15rem !important;
+    margin-bottom: 0.1rem !important;
   }
   
   .biodata-item-wrap {
     gap: 0.1rem !important;
-    margin-bottom: 1rem !important;
+    margin-bottom: 0 !important;
+  }
+
+  .biodata-skills-wrap {
+    gap: 0.55rem !important;
+  }
+
+  .cv-buttons-wrap {
+    margin-top: 0.75rem !important;
   }
 
   /* Make Biodata grid single column with smaller gap */
   .biodata-manifesto-grid {
     grid-template-columns: 1fr !important;
-    gap: 2rem !important;
+    gap: 1.5rem !important;
   }
 }
 
